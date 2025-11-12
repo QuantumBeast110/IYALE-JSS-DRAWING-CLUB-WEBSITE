@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌈 Iyale Drawing Club Gallery</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            height: 100%;
+            overflow-x: hidden;
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        h1 {
+            margin-top: 20px;
+            text-align: center;
+            background: linear-gradient(90deg, #ff91c8, #ffda91, #91ffda, #91c8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 3em;
+        }
+
+        p {
+            text-align: center;
+            margin: 5px;
+            color: #ffd;
+            font-size: 1.2em;
+        }
+
+        #uploadArea {
+            margin: 20px;
+            padding: 20px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+            z-index: 2;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        #uploadArea:hover {
+            transform: scale(1.02);
+        }
+
+        #uploadArea input,
+        #uploadArea button {
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+        }
+
+        #uploadArea button {
+            background: linear-gradient(135deg, #ff91c8, #ffda91, #91ffda, #91c8ff);
+            color: #111;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #uploadArea button:hover {
+            transform: scale(1.05);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            width: 90%;
+            max-width: 1000px;
+            margin-bottom: 50px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .art {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 25px rgba(255, 255, 255, 0.2);
+            text-align: center;
+            transition: 0.3s, opacity 0.5s ease;
+            opacity: 0;
+        }
+
+        .art.show {
+            opacity: 1;
+        }
+
+        .art:hover {
+            box-shadow: 0 0 35px rgba(255, 255, 255, 0.6);
+            transform: translateY(-5px);
+        }
+
+        .art img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .art h3 {
+            color: #ff91c8;
+            text-shadow: 1px 1px #fff;
+            margin: 5px 0;
+        }
+
+        .art p {
+            color: #ffd;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        #playMusicBtn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ff91c8, #ffda91, #91ffda, #91c8ff);
+            color: #111;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 3;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bg"></canvas>
+    <h1>🌈 School Drawing Club</h1>
+    <p>Upload your amazing artworks! Teacher only ✨</p>
+
+    <div id="uploadArea">
+        <h3>Upload Artwork</h3>
+        <input type="file" id="fileInput" accept="image/*"><br>
+        <input type="text" id="artTitle" placeholder="Artwork title..."><br>
+        <button id="uploadBtn">Upload</button>
+    </div>
+
+    <div class="gallery" id="gallery"></div>
+
+    <!-- Chill background music -->
+    <audio id="bgMusic" loop>
+        <source
+            src="https://cdn.pixabay.com/download/audio/2021/09/28/audio_9f1d1cf529.mp3?filename=no-era-amor-124008.mp3"
+            type="audio/mpeg">
+    </audio>
+
+    <button id="playMusicBtn">Play Chill Music 🎵</button>
+
+    <script>
+        // 🌟 Floating colorful shapes background
+        const canvas = document.getElementById('bg');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let shapes = [];
+        for (let i = 0; i < 80; i++) {
+            shapes.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 25 + 5,
+                color: `hsl(${Math.random() * 360},80%,60%)`,
+                dx: (Math.random() - 0.5) * 2,
+                dy: (Math.random() - 0.5) * 2
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let s of shapes) {
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = s.color;
+                ctx.fill();
+                s.x += s.dx;
+                s.y += s.dy;
+                if (s.x < 0 || s.x > canvas.width) s.dx *= -1;
+                if (s.y < 0 || s.y > canvas.height) s.dy *= -1;
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // 🖼 Gallery logic with localStorage persistence
+        let gallery = document.getElementById('gallery');
+        let fileInput = document.getElementById('fileInput');
+        let artTitle = document.getElementById('artTitle');
+        let uploadBtn = document.getElementById('uploadBtn');
+
+        let artworks = localStorage.getItem('artworks') ? JSON.parse(localStorage.getItem('artworks')) : [];
+        renderGallery(); // show saved artworks
+
+        uploadBtn.onclick = () => {
+            const password = prompt("Enter teacher password to upload:");
+            if (password !== "1234") { alert("Wrong password!"); return; }
+
+            const file = fileInput.files[0];
+            if (!file) { alert("Select a file!"); return; }
+            const title = artTitle.value || "Untitled";
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const now = new Date();
+                const artObj = {
+                    title: title,
+                    src: e.target.result,
+                    postedAt: now
+                };
+                artworks.unshift(artObj);
+
+                // Save to localStorage
+                localStorage.setItem('artworks', JSON.stringify(artworks));
+
+                renderGallery(); // fade-in animation
+                fileInput.value = ""; artTitle.value = "";
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function renderGallery() {
+            gallery.innerHTML = "";
+            artworks.forEach(a => {
+                const div = document.createElement('div');
+                div.className = "art";
+                div.innerHTML = `<img src="${a.src}"><h3>${a.title}</h3><p>Posted: ${a.postedAt.toLocaleString()}</p>`;
+                gallery.appendChild(div);
+                setTimeout(() => { div.classList.add('show'); }, 50);
+            });
+        }
+
+        // 🎵 Play music button logic
+        const music = document.getElementById('bgMusic');
+        const playBtn = document.getElementById('playMusicBtn');
+        playBtn.onclick = () => {
+            music.play();
+            playBtn.style.display = 'none';
+        };
+    </script>
+</body>
+
+</html>
